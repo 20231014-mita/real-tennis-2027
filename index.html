@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>リアルテニス 2027</title>
+<meta name="claude:search" content="ブラウザで遊べる実写風の3Dテニスゲーム。有明のセンターコートをイメージした満員のスタジアムで、リアルな体つきの6人の選手がCPUとのシングルス、ワールドツアー、トーナメント、ダブルス、1台での2人対戦、チャレンジを戦う。ハード・クレー・芝のコート、昼・夕方・ナイター・雨、スローリプレイ、ホークアイ判定つき。テレビ中継のような見た目のテニスシミュレーション。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Noto+Sans+JP:wght@500;700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/ui.css">
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="board">
+  <span class="sv on" id="sv0">●</span><span class="nm"><b id="n0">YOU</b><i class="spm" id="spm0"><u></u></i><em class="sta"><i id="sb0"></i></em></span><span class="st2" id="s0"></span><span class="g" id="g0">0</span><span class="pt" id="p0">0</span>
+  <span class="sv" id="sv1">●</span><span class="nm"><b id="n1">CPU</b><i class="spm" id="spm1"><u></u></i><em class="sta"><i id="sb1"></i></em></span><span class="st2" id="s1"></span><span class="g" id="g1">0</span><span class="pt" id="p1">0</span>
+</div>
+<div id="boardB"></div>
+<button id="pause" aria-label="ポーズ">II</button>
+<button id="mute" aria-label="音のオンオフ">音</button>
+<div id="speed"></div>
+<div id="msg"><b id="m1"></b><i id="m2"></i></div><div id="msgB"></div>
+<div id="hint"></div><div id="hintB"></div>
+<div id="chud"></div>
+<div class="pw" id="pw1"><i></i></div><div class="pw" id="pw2"><i></i></div>
+<div id="split"><b id="l1">P1</b><b id="l2">P2</b></div>
+<div id="fade"></div>
+<div id="lt"><b id="ltA"></b><span id="ltB"></span></div>
+<div id="bc"><h3 id="bcT">チェンジコート</h3><p id="bcS"></p><table id="bcTab"></table><small>タップで再開</small></div>
+<button id="chbtn">チャレンジ <small id="chn"></small></button><button id="chbtn2">チャレンジ <small id="chn2"></small></button>
+<div class="vw" id="vw1"><div id="rp" class="rp"><span id="rpL">REPLAY</span> <small>タップでスキップ</small></div><div id="rpI" class="rpI"></div><div id="lb" class="lb"></div><div id="wipe" class="wipe"></div><div id="hk" class="hk"><div class="hk1"><b>HAWK-EYE</b><span>ELECTRONIC LINE CALLING</span></div><div class="hk2" id="hkInfo"></div></div><div id="hkV" class="hkV"><b id="hkVa">IN</b><span id="hkVb"></span></div><div id="vig" class="vig"></div></div>
+<div id="toast"></div><div id="spc"></div><div id="spcB"></div>
+<div id="keys">移動 WASD/矢印 ・ J/Space トップスピン ・ K スライス ・ L ロブ ・ 打つ瞬間の方向キーでコースを狙う</div>
+<div id="joy"><div id="knob"></div></div>
+<div id="btns"><button id="bX" class="spb">SP</button><button id="bM">スマッシュ</button><button id="bS">スライス</button><button id="bL">ロブ</button><button id="bT">打つ</button></div>
+<div id="joy2"><div id="knob2"></div></div>
+<div id="btns2"><button id="b2X" class="spb">SP</button><button id="b2M">スマッシュ</button><button id="b2S">スライス</button><button id="b2L">ロブ</button><button id="b2T">打つ</button></div>
+<div id="ov" class="off">
+<header class="brand"><h1 id="ovT">REAL TENNIS</h1><p class="venue">有明テニスの森 センターコート</p></header>
+<p id="ovP"></p>
+<div id="res"><table id="stats"></table><img id="shot" alt="シェア用の結果画像"><small>画像は長押し（PCは右クリック）で保存できます</small>
+<div class="row"><button id="copy" class="sub">結果をコピー</button><button id="menu" class="sub">メニューへ</button></div></div>
+<section id="m1"><h2 class="step">遊び方をえらぶ</h2><div class="cards" id="mode"><button class="card" data-v="match"><svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="15" cy="14" rx="9" ry="11" transform="rotate(-35 15 14)"/><path d="M21 22l9 10"/><circle cx="31" cy="11" r="4" fill="currentColor" stroke="none"/></svg><b>試合</b><span>CPUと1対1の真剣勝負</span></button><button class="card" data-v="career"><svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="20" cy="20" r="14"/><path d="M6 20h28M20 6c5 5 5 23 0 28M20 6c-5 5-5 23 0 28"/></svg><b style="white-space:nowrap;letter-spacing:-.04em;font-size:.92em">ワールドツアー</b><span>4大会を転戦して世界ランクUP</span></button><button class="card" data-v="tour"><svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6h16v8a8 8 0 0 1-16 0z"/><path d="M12 9H6a5 5 0 0 0 6 7M28 9h6a5 5 0 0 1-6 7M20 22v6M13 34h14M15 28h10v6H15z"/></svg><b>トーナメント</b><span>4人に勝って優勝を目指す</span></button><button class="card" data-v="dbl"><svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="13" cy="11" r="4"/><circle cx="27" cy="11" r="4"/><path d="M6 32v-6a7 7 0 0 1 14 0v6M20 32v-6a7 7 0 0 1 14 0v6"/></svg><b>ダブルス</b><span>パートナーと2対2</span></button><button class="card" data-v="2p"><svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="7" width="30" height="26" rx="3"/><path d="M5 20h30"/><circle cx="20" cy="13.5" r="2.4" fill="currentColor" stroke="none"/><circle cx="20" cy="26.5" r="2.4" fill="currentColor" stroke="none"/></svg><b>2人対戦</b><span>1台を2人で、画面を半分ずつ</span></button><button class="card" data-v="chal"><svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="20" cy="20" r="13"/><circle cx="20" cy="20" r="7.5"/><circle cx="20" cy="20" r="2.4" fill="currentColor" stroke="none"/></svg><b>チャレンジ</b><span>ラリー・エース・的あて・ボレー</span></button><button class="card" data-v="daily"><svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="9" width="28" height="25" rx="3"/><path d="M6 16h28M13 5v7M27 5v7"/><path d="M14 24l4 4 8-8"/></svg><b>毎日チャレンジ</b><span>今日のお題に挑戦</span></button></div><details class="help" id="achBox" style="margin-top:12px"><summary id="achSum">実績</summary><div id="achList"></div></details><p class="kbd">PCは Space でも進めます</p></section>
+<section id="m2">
+<div class="m2head"><button id="back" class="sub back" aria-label="遊び方の選択に戻る">‹ 戻る</button><div><h2 id="m2t"></h2><p id="m2d"></p></div></div>
+<div class="grp" data-m="match career tour dbl 2p"><h3 id="c1h">あなたのキャラクター</h3><div class="chips chars" id="c1"><button data-v="0"><i class="av" style="background-image:url(tex/face_sora.webp)"></i><b>ソラ</b><small>オールラウンド</small></button><button data-v="1"><i class="av" style="background-image:url(tex/face_gou.webp)"></i><b>ゴウ</b><small>パワー</small></button><button data-v="2"><i class="av" style="background-image:url(tex/face_mirai.webp)"></i><b>ミライ</b><small>スピード</small></button><button data-v="3"><i class="av" style="background-image:url(tex/face_ren.webp)"></i><b>レン</b><small>テクニック</small></button><button data-v="4"><i class="av" style="background-image:url(tex/face_luna.webp)"></i><b>ルナ</b><small>トリッキー</small></button><button data-v="5"><i class="av" style="background-image:url(tex/face_taiga.webp)"></i><b>タイガ</b><small>ディフェンス</small></button></div><div class="chInfo" id="chI1"></div></div>
+<div class="grp" data-m="2p"><h3>2P のキャラクター</h3><div class="chips chars" id="c2"><button data-v="0"><i class="av" style="background-image:url(tex/face_sora.webp)"></i><b>ソラ</b><small>オールラウンド</small></button><button data-v="1"><i class="av" style="background-image:url(tex/face_gou.webp)"></i><b>ゴウ</b><small>パワー</small></button><button data-v="2"><i class="av" style="background-image:url(tex/face_mirai.webp)"></i><b>ミライ</b><small>スピード</small></button><button data-v="3"><i class="av" style="background-image:url(tex/face_ren.webp)"></i><b>レン</b><small>テクニック</small></button><button data-v="4"><i class="av" style="background-image:url(tex/face_luna.webp)"></i><b>ルナ</b><small>トリッキー</small></button><button data-v="5"><i class="av" style="background-image:url(tex/face_taiga.webp)"></i><b>タイガ</b><small>ディフェンス</small></button></div><div class="chInfo" id="chI2"></div></div>
+<div class="grp" data-m="match dbl"><h3>相手のキャラクター</h3><div class="chips" id="cc"><button data-v="auto">おまかせ</button><button data-v="0">ソラ</button><button data-v="1">ゴウ</button><button data-v="2">ミライ</button><button data-v="3">レン</button><button data-v="4">ルナ</button><button data-v="5">タイガ</button></div></div>
+<div class="grp" data-m="chal"><h3>種目</h3><div class="chips" id="chal"><button data-v="rally">ラリー20回</button><button data-v="ace">エース</button><button data-v="target">的あて</button><button data-v="volley">ボレー</button></div><p class="note" id="chalNote"></p></div>
+<div class="grp" data-m="match tour career dbl chal"><h3>CPUの強さ</h3><div class="chips" id="dif"><button data-v="0">やさしい</button><button data-v="1">ふつう</button><button data-v="2">つよい</button></div><p class="note" id="difNote"></p></div>
+<div class="grp" data-m="match"><h3>相手のタイプ</h3><div class="chips" id="sty"><button data-v="auto">おまかせ</button><button data-v="base">ストローク型</button><button data-v="sv">サーブ&amp;ボレー型</button><button data-v="def">粘り型</button></div><p class="note" id="styNote"></p></div>
+<div class="grp" data-m="match tour career dbl 2p"><h3>試合の長さ</h3><div class="chips" id="len"><button data-v="1">1ゲーム</button><button data-v="3">3ゲーム</button><button data-v="6">1セット</button><button data-v="b3">3セット</button></div><p class="note" id="lenNote"></p></div>
+<div class="grp" data-m="match tour dbl 2p chal"><h3>コート</h3><div class="chips" id="surf"><button data-v="hard">ハード</button><button data-v="clay">クレー</button><button data-v="grass">芝</button></div><p class="note" id="surfNote"></p></div>
+<div class="grp" data-m="match tour dbl 2p chal daily"><h3>時間と天気</h3><div class="chips" id="time"><button data-v="day">昼</button><button data-v="eve">夕方</button><button data-v="night">ナイター</button><button data-v="rain">雨</button></div><p class="note" id="timeNote"></p></div>
+<p id="rec"></p>
+<div class="grp" data-m="all"><h3>カメラ</h3><div class="chips" id="cam"><button data-v="tv">中継カメラ</button><button data-v="low">選手のうしろ</button></div></div>
+<div class="grp" data-m="match tour career dbl 2p"><h3>必殺技</h3><div class="chips" id="spm"><button data-v="off">なし（リアル）</button><button data-v="on">あり</button></div><p class="note">「あり」にすると、ラリーでSPゲージがたまり、選手ごとの必殺技が使えます</p></div>
+<div class="grp" data-m="all"><h3>ラケットの色</h3><div class="chips sw" id="rk"><button data-v="black"><i style="background:#1a1a20"></i>黒</button><button data-v="blue"><i style="background:#1f4fbf"></i>青</button><button data-v="red"><i style="background:#c4202c"></i>赤</button><button data-v="white"><i style="background:#ececec"></i>白</button></div></div>
+<div class="grp" data-m="all"><h3>落下地点の目印</h3><div class="chips" id="land"><button data-v="on">表示する</button><button data-v="off">表示しない</button></div><p class="note">相手のボールが落ちる場所に、薄い輪が出ます</p></div>
+<div class="grp" data-m="all"><h3>画質</h3><div class="chips" id="q"><button data-v="auto">自動</button><button data-v="max">最高</button><button data-v="mid">標準</button><button data-v="low">軽い</button></div><p class="note">「自動」は、動きがなめらかに保てる範囲でいちばんきれいな設定を選びます</p></div>
+<div class="grp" data-m="career" id="carBox" style="margin-bottom:96px"><h3>シーズンの進み具合</h3><div id="carList"></div><button id="carReset" class="sub" style="margin-top:8px">シーズンを最初からやり直す</button></div>
+<details class="help"><summary>操作方法</summary><p id="ovS"></p></details>
+</section>
+<div id="pm"><button id="pRestart" class="sub">最初からやり直す</button><button id="pMenu" class="sub">メニューへ戻る</button></div>
+<button id="ovB">スタート</button>
+</div>
+<div id="load"><b>REAL TENNIS</b><span id="loadT">スタジアムと選手を準備しています</span><i><u id="loadB"></u></i></div>
+<script src="https://cdn.jsdelivr.net/npm/three@0.149.0/build/three.min.js"></script>
+<script src="js/core.js"></script>
+<script src="js/shade.js"></script>
+<script src="js/human.js"></script>
+<script src="js/anim.js"></script>
+<script src="js/extra.js"></script>
+<script src="js/venue.js"></script>
+<script src="js/fx.js"></script>
+<script src="js/cam.js"></script>
+<script src="js/replay.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>
